@@ -1,0 +1,48 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway-rate-limiter
+
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 16
+          max-idle: 8
+          min-idle: 4
+
+# ── Rate Limiter Configuration ──────────────────────────────────────
+rate-limiter:
+  default:
+    bucket-capacity: 20        # max tokens in the bucket
+    refill-rate: 10            # tokens added per second
+    initial-tokens: 20         # tokens available on first request
+  endpoints:
+    "/api/public/**":
+      bucket-capacity: 50
+      refill-rate: 25
+      initial-tokens: 50
+    "/api/private/**":
+      bucket-capacity: 10
+      refill-rate: 5
+      initial-tokens: 10
+
+# ── Actuator ────────────────────────────────────────────────────────
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.example.gateway: DEBUG
+    org.springframework.cloud.gateway: INFO
